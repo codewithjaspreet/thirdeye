@@ -1,16 +1,36 @@
+import 'package:email_auth/email_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:thirdeye/auth_function.dart';
+import 'package:thirdeye/login.dart';
+import 'package:thirdeye/phone.dart';
 import 'package:thirdeye/splash_screen.dart';
 import 'package:thirdeye/widgets/textInput.dart';
 
 import '../../widgets/button.dart';
+import 'otp.dart';
 
 class SignUp extends StatelessWidget {
   TextEditingController nameController = TextEditingController();
-  TextEditingController instituteController = TextEditingController();
-  TextEditingController idController = TextEditingController();
+  TextEditingController emailController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
+  EmailAuth emailAuth = new EmailAuth(sessionName: "Sample session");
+
+  void sendOtp() async {
+    bool result = await emailAuth.sendOtp(
+        recipientMail: emailController.text, otpLength: 5);
+    print(result);
+  }
+
+  // void verifyOtp(){
+  //   emailAuth.validateOtp(
+  //       recipientMail: emailcontroller.value.text,
+  //       userOtp: otpcontroller.value.text
+  //   )
+  // }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -60,11 +80,7 @@ class SignUp extends StatelessWidget {
                       height: 10.h,
                     ),
                     textInput(
-                        controller: instituteController, hint: "Email Address"),
-                    SizedBox(
-                      height: 10.h,
-                    ),
-                    textInput(controller: idController, hint: "Mobile Number"),
+                        controller: emailController, hint: "Email Address"),
                     SizedBox(
                       height: 10.h,
                     ),
@@ -74,7 +90,18 @@ class SignUp extends StatelessWidget {
                     ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
-                      children: [(button(text: "Sign-up"))],
+                      children: [
+                        InkWell(
+                          onTap: () async {
+                            signup(
+                                emailController.text, passwordController.text);
+                            // sendOtp();
+
+                            Get.to(MyPhone());
+                          },
+                          child: (button(text: "Sign-up")),
+                        )
+                      ],
                     )
                   ],
                 ),
@@ -87,7 +114,7 @@ class SignUp extends StatelessWidget {
                 children: [
                   InkWell(
                     onTap: () {
-                      Get.to(const SplashScreen());
+                      Get.to(Login());
                     },
                     child: RichText(
                         text: TextSpan(
